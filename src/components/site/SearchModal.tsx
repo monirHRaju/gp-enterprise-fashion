@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FiSearch, FiX } from "react-icons/fi";
 import Image from "next/image";
 import { products, categories } from "@/data/mock";
@@ -14,10 +14,15 @@ type Props = {
 export default function SearchModal({ open, onClose }: Props) {
   const [query, setQuery] = useState("");
 
+  const handleClose = useCallback(() => {
+    setQuery("");
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleClose();
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -25,11 +30,7 @@ export default function SearchModal({ open, onClose }: Props) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [open, onClose]);
-
-  useEffect(() => {
-    if (!open) setQuery("");
-  }, [open]);
+  }, [open, handleClose]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -55,7 +56,7 @@ export default function SearchModal({ open, onClose }: Props) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-[100] bg-ink/70 backdrop-blur-sm flex items-start justify-center pt-20 md:pt-32 px-4"
-          onClick={onClose}
+          onClick={handleClose}
         >
           <motion.div
             initial={{ opacity: 0, y: -20, scale: 0.96 }}
@@ -76,7 +77,7 @@ export default function SearchModal({ open, onClose }: Props) {
                 className="flex-1 bg-transparent outline-none text-base md:text-lg placeholder:text-muted/70"
               />
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 aria-label="Close search"
                 className="h-8 w-8 inline-flex items-center justify-center rounded-full hover:bg-base-200 transition-colors"
               >
@@ -106,7 +107,7 @@ export default function SearchModal({ open, onClose }: Props) {
                     return (
                       <li key={p.id}>
                         <button
-                          onClick={onClose}
+                          onClick={handleClose}
                           className="w-full flex items-center gap-4 px-5 py-3 hover:bg-base-200 transition-colors text-left"
                         >
                           <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-base-200 shrink-0">
