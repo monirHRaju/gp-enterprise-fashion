@@ -1,46 +1,15 @@
-import mongoose, { Schema, Document } from "mongoose";
-import { IProduct } from "@/types";
+import mongoose, { Schema } from "mongoose";
 
-export interface IProductDocument extends Omit<IProduct, "_id" | "category">, Document {
-  category: mongoose.Types.ObjectId;
-}
+const imageSchema = new Schema({ url: String, publicId: String }, { _id: false });
 
-const ImageSchema = new Schema(
+const productSchema = new Schema(
   {
-    url: { type: String, required: true },
-    publicId: { type: String, required: true },
+    title: { type: String, required: true },
+    images: [imageSchema],
+    category: { type: Schema.Types.ObjectId, ref: "Category", required: true },
+    isNewArrival: { type: Boolean, default: false },
   },
-  { _id: false }
+  { timestamps: true }
 );
 
-const ProductSchema = new Schema<IProductDocument>(
-  {
-    title: {
-      type: String,
-      required: [true, "Product title is required"],
-      trim: true,
-    },
-    images: {
-      type: [ImageSchema],
-      default: [],
-    },
-    category: {
-      type: Schema.Types.ObjectId,
-      ref: "Category",
-      required: [true, "Category is required"],
-    },
-    isNewArrival: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
-
-const Product =
-  mongoose.models.Product ||
-  mongoose.model<IProductDocument>("Product", ProductSchema);
-
-export default Product;
+export default mongoose.models.Product || mongoose.model("Product", productSchema);

@@ -1,46 +1,17 @@
-import mongoose, { Schema, Document } from "mongoose";
-import { IPageContent, PageType } from "@/types";
+import mongoose, { Schema } from "mongoose";
 
-export interface IPageContentDocument
-  extends Omit<IPageContent, "_id">,
-    Document {}
+const imageSchema = new Schema({ url: String, publicId: String }, { _id: false });
 
-const ImageSchema = new Schema(
-  {
-    url: { type: String, required: true },
-    publicId: { type: String, required: true },
+const pageContentSchema = new Schema({
+  page: {
+    type: String,
+    enum: ["about", "quality", "buyers", "home-features"],
+    unique: true,
+    required: true,
   },
-  { _id: false }
-);
+  title: { type: String },
+  body: { type: String },
+  images: [imageSchema],
+});
 
-const PageContentSchema = new Schema<IPageContentDocument>(
-  {
-    page: {
-      type: String,
-      enum: ["about", "quality", "buyers", "home-features"],
-      required: [true, "Page identifier is required"],
-      unique: true,
-    },
-    title: {
-      type: String,
-      default: "",
-    },
-    body: {
-      type: String,
-      default: "",
-    },
-    images: {
-      type: [ImageSchema],
-      default: [],
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
-
-const PageContent =
-  mongoose.models.PageContent ||
-  mongoose.model<IPageContentDocument>("PageContent", PageContentSchema);
-
-export default PageContent;
+export default mongoose.models.PageContent || mongoose.model("PageContent", pageContentSchema);

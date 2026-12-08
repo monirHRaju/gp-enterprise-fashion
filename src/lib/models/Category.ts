@@ -1,47 +1,17 @@
-import mongoose, { Schema, Document } from "mongoose";
-import { ICategory } from "@/types";
+import mongoose, { Schema } from "mongoose";
 
-export interface ICategoryDocument extends Omit<ICategory, "_id">, Document {}
+const imageSchema = new Schema({ url: String, publicId: String }, { _id: false });
 
-const ImageSchema = new Schema(
-  {
-    url: { type: String, required: true },
-    publicId: { type: String, required: true },
-  },
-  { _id: false }
-);
+const categorySchema = new Schema({
+  name: { type: String, required: true },
+  slug: { type: String, unique: true },
+  description: { type: String },
+  coverImages: [imageSchema],
+  isActive: { type: Boolean, default: true },
+});
 
-const CategorySchema = new Schema<ICategoryDocument>(
-  {
-    name: {
-      type: String,
-      required: [true, "Category name is required"],
-      trim: true,
-    },
-    slug: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    description: {
-      type: String,
-      default: "",
-    },
-    coverImages: {
-      type: [ImageSchema],
-      default: [],
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
-
-// Auto-generate slug from name before saving
-CategorySchema.pre("save", function () {
-  if (this.isModified("name") && !this.isModified("slug")) {
+categorySchema.pre("save", async function () {
+  if (this.isModified("name") || this.isNew) {
     this.slug = this.name
       .toLowerCase()
       .trim()
@@ -50,8 +20,4 @@ CategorySchema.pre("save", function () {
   }
 });
 
-const Category =
-  mongoose.models.Category ||
-  mongoose.model<ICategoryDocument>("Category", CategorySchema);
-
-export default Category;
+export default mongoose.models.Category || mongoose.model("Category", categorySchema);

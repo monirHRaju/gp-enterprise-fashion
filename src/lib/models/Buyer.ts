@@ -1,36 +1,13 @@
-import mongoose, { Schema, Document } from "mongoose";
-import { IBuyer } from "@/types";
+import mongoose, { Schema } from "mongoose";
 
-export interface IBuyerDocument extends Omit<IBuyer, "_id">, Document {}
-
-const BuyerSchema = new Schema<IBuyerDocument>(
-  {
-    name: {
-      type: String,
-      required: [true, "Buyer name is required"],
-      trim: true,
-    },
-    country: {
-      type: String,
-      default: "",
-      trim: true,
-    },
-    logo: {
-      url: { type: String, default: "" },
-      publicId: { type: String, default: "" },
-    },
-    order: {
-      type: Number,
-      default: 0,
-    },
+const buyerSchema = new Schema({
+  name: { type: String, required: true },
+  country: { type: String },
+  logo: {
+    url: { type: String },
+    publicId: { type: String },
   },
-  {
-    timestamps: true,
-  }
-);
+  order: { type: Number, default: 0 },
+});
 
-const Buyer =
-  mongoose.models.Buyer ||
-  mongoose.model<IBuyerDocument>("Buyer", BuyerSchema);
-
-export default Buyer;
+export default mongoose.models.Buyer || mongoose.model("Buyer", buyerSchema);
