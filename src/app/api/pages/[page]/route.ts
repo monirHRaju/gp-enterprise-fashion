@@ -19,9 +19,9 @@ export async function PUT(
 
 export async function GET(
   _req: NextRequest,
-  ctx: RouteContext<"/api/pages/[page]">
+  { params }: { params: Promise<{ page: string }> }
 ) {
-  const { page } = await ctx.params;
+  const { page } = await params;
   await connectDB();
   const doc = await PageContent.findOne({ page }).lean();
   if (!doc) return NextResponse.json(null);
